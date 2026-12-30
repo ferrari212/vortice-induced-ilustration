@@ -1,0 +1,23 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "vortex-flow",
+  "entryPoints": [
+    "src/index.ts"
+  ],
+  "tsconfig": "tsconfig.build.json",
+  "out": "dist/api",
+  "readme": "none",
+  "excludePrivate": true,
+  "disableGit": true,
+  "sourceLinkTemplate": "https://github.com/ferrari212/vortice-induced-ilustration/blob/master/{path}#L{line}",
+  "navigationLinks": {
+    "Examples": "https://ferrari212.github.io/vortice-induced-ilustration/",
+    "Guide": "https://github.com/ferrari212/vortice-induced-ilustration/blob/master/docs/guide.md",
+    "GitHub": "https://github.com/ferrari212/vortice-induced-ilustration"
+  },
+  "validation": {
+    "notExported": true,
+    "invalidLink": true
+  },
+  "treatWarningsAsErrors": true
+}

@@ -1,0 +1,48 @@
+{
+  "name": "vortex-flow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated particle flows on an HTML canvas: vortex streets out of the box, or any velocity field you provide",
+  "license": "MIT",
+  "author": "ferrari212 (https://github.com/ferrari212)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ferrari212/vortice-induced-ilustration.git"
+  },
+  "homepage": "https://ferrari212.github.io/vortice-induced-ilustration/",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/lib/v1/types/index.d.ts",
+      "import": "./dist/lib/v1/vortex-flow.js"
+    }
+  },
+  "files": [
+    "dist/lib"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:site && npm run build:lib && npm run build:types && npm run build:api",
+    "build:site": "vite build",
+    "build:lib": "vite build --config vite.lib.config.ts",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:api": "typedoc",
+    "preview": "vite preview --base /vortice-induced-ilustration/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26",
+    "feascript": "0.4.3",
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Creeping flow through pillars | Vortex Flow</title>
+    <meta
+      name="description"
+      content="Particles follow the slow flow through an array of pillars, solved in your browser with the finite element method."
+    />
+    <meta name="author" content="Felipe Ferrari" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Site"><a href="../../index.html">All examples</a></nav>
+      <span class="data-label simulation">Simulation</span>
+      <h1>Creeping flow through pillars</h1>
+      <p class="lede">
+        A thick fluid moves slowly through a channel with eight pillars. It squeezes through the gaps, slows down behind
+        the pillars, and sheds no vortices.
+      </p>
+      <p class="author">Example and simulation by <a href="https://shiptodata.com/" rel="author">Felipe Ferrari</a></p>
+
+      <figure>
+        <div class="channel">
+          <canvas id="flow" role="img" aria-label="Particles flowing from left to right through a channel with eight round pillars. They are fastest in the gaps between the pillars."></canvas>
+          <div id="solver-view" aria-hidden="true">
+            <canvas></canvas>
+            <div class="sweep"></div>
+          </div>
+        </div>
+        <figcaption>
+          <p id="status" role="status">Step 1 of 3: loading the solver and the mesh.</p>
+          <button type="button" id="run-again" disabled>Run simulation again</button>
+          <button type="button" id="pause" disabled>Pause animation</button>
+          <div class="color-scale">
+            <label for="colors">Colours</label>
+            <select id="colors" aria-describedby="color-hint" autocomplete="off"></select>
+            <span class="legend">
+              <span>0</span>
+              <span id="gradient" role="img" aria-label="Colour scale, from slow on the left to fast on the right"></span>
+              <span id="max-speed">highest speed</span>
+            </span>
+            <p id="color-hint"></p>
+          </div>
+        </figcaption>
+      </figure>
+
+      <section>
+        <h2>Where the data comes from</h2>
+        <p>
+          The flow is a simulation: the Stokes equations solved with
+          <a href="https://feascript.com/">FEAScript</a> using the finite element method. It is not measured data. The setup is the one of the
+          <a href="https://feascript.com/tutorials/creeping-flow-2d-pillar-array.html">FEAScript pillar array tutorial</a>.
+          The particles only show the flow and do not change it.
+        </p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Channel</th><td>8 long and 2 high, with 8 pillars of radius 0.3</td></tr>
+            <tr><th scope="row">Inlet, left</th><td>Uniform speed of 1</td></tr>
+            <tr><th scope="row">Outlet, right</th><td>Open, free of stress</td></tr>
+            <tr><th scope="row">Walls and pillars</th><td>The fluid sticks to them</td></tr>
+            <tr><th scope="row">Viscosity</th><td>1, with no inertia</td></tr>
+            <tr><th scope="row">Mesh</th><td>4,693 nodes, 2,214 quadratic triangles</td></tr>
+          </tbody>
+        </table>
+        <p>Lengths, speeds and viscosity have no units.</p>
+      </section>
+
+      <section>
+        <h2>How it is connected</h2>
+        <p>
+          The animation library does not know FEAScript. This example solves the flow, samples it on a grid, and gives
+          the library a function that returns the velocity at any point. You can connect any other source the same way.
+        </p>
+        <p>
+          <a href="https://github.com/ferrari212/vortice-induced-ilustration/tree/master/examples/creeping-flow-pillars">Source of this example</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

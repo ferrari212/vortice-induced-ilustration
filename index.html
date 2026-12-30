@@ -1,14 +1,116 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<title>Canvas Resize</title>
-		<link rel="stylesheet" type="text/css" href="styles_flow.css" />
-	</head>
-	<body>
-		<!-- <script src="style.css"></script> -->
-		<canvas></canvas>
-		<!-- <script src="canvas_flow.js"></script> -->
-		<script src="canvas_flow_streamline.js"></script>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vortex Flow: animated particle flows for the web</title>
+    <meta
+      name="description"
+      content="A small TypeScript library that animates particles in a flow on an HTML canvas, with examples."
+    />
+    <meta name="author" content="Felipe Ferrari" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./site/landing.css" />
+    <script type="module" src="./site/landing.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Vortex Flow</h1>
+        <p class="lede">
+          A small TypeScript library that animates particles in a flow on an HTML canvas. Use the vortex street that comes
+          with it, or connect your own data.
+        </p>
+      </div>
+      <div class="banner">
+        <canvas role="img" aria-label="Animated particles flowing from left to right past a circular cylinder and curling in its wake"></canvas>
+      </div>
+      <div class="wrap banner-notes">
+        <span class="data-label mock-up">Mock-up data</span>
+        <button type="button" id="pause" disabled>Pause animation</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section aria-labelledby="examples">
+        <h2 id="examples">Examples</h2>
+        <p class="author">Examples and simulations by <a href="https://shiptodata.com/" rel="author">Felipe Ferrari</a></p>
+        <ul class="cards">
+          <li>
+            <img src="/previews/karman-streamlines.jpg" width="640" height="360" alt="Dots streaming past a cylinder and curling behind it" />
+            <span class="data-label mock-up">Mock-up data</span>
+            <h3><a href="examples/karman-streamlines/index.html">Vortex street, streamlines</a></h3>
+            <p>
+              Particles enter in front of a cylinder, like smoke. The flow is mock-up data: simple formulas tuned to look
+              like a vortex street. It is not a simulation result.
+            </p>
+          </li>
+          <li>
+            <img src="/previews/karman-trails.jpg" width="640" height="360" alt="Dense coloured trails showing the vortices behind a cylinder" />
+            <span class="data-label mock-up">Mock-up data</span>
+            <h3><a href="examples/karman-trails/index.html">Vortex street, trails</a></h3>
+            <p>
+              Five thousand particles leave fading trails. The flow is mock-up data: simple formulas tuned to look like a
+              vortex street. It is not a simulation result.
+            </p>
+          </li>
+          <li>
+            <img src="/previews/creeping-flow-pillars.jpg" width="640" height="360" alt="Particle trails winding between eight round pillars in a channel" />
+            <span class="data-label simulation">Simulation</span>
+            <h3><a href="examples/creeping-flow-pillars/index.html">Creeping flow through pillars</a></h3>
+            <p>
+              Slow flow through eight pillars, solved in your browser. The flow is a simulation: the Stokes equations
+              solved with FEAScript using the finite element method. It is not measured data.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try it: change the code</h2>
+        <p>
+          Tell the library how fast the flow moves at any point, and it draws the streamlines. Change a number below, and
+          the picture follows.
+        </p>
+        <div class="try-bar">
+          <label for="try-preset">Start from</label>
+          <select id="try-preset"></select>
+          <button type="button" id="try-reset">Undo my changes</button>
+          <button type="button" id="try-pause">Pause animation</button>
+        </div>
+        <div class="try">
+          <textarea id="try-code" aria-label="Code of the animation" aria-describedby="try-status" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          <div class="try-stage" id="try-stage"></div>
+        </div>
+        <p id="try-status" role="status"></p>
+        <p>
+          These flows are mock-up data, made from formulas. To connect a solver or a file, follow the
+          <a href="https://github.com/ferrari212/vortice-induced-ilustration/blob/master/docs/guide.md">guide</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="use">
+        <h2 id="use">Use it on your page</h2>
+        <p>Nothing to install. Give the canvas a size, then import the library from this address:</p>
+        <pre tabindex="0" aria-label="Code example"><code>&lt;canvas id="flow" style="width: 100%; height: 320px"&gt;&lt;/canvas&gt;
+
+&lt;script type="module"&gt;
+  import { createVortexStreet } from
+    'https://ferrari212.github.io/vortice-induced-ilustration/lib/v1/vortex-flow.js'
+
+  createVortexStreet(document.querySelector('#flow'))
+&lt;/script&gt;</code></pre>
+      </section>
+    </main>
+
+    <footer>
+      <nav class="wrap" aria-label="Project">
+        <a href="https://github.com/ferrari212/vortice-induced-ilustration">Source on GitHub</a>
+        <a href="https://github.com/ferrari212/vortice-induced-ilustration/blob/master/docs/guide.md">Guide</a>
+        <a href="https://github.com/ferrari212/vortice-induced-ilustration/blob/master/docs/physics.md">Physics</a>
+        <a href="./api/index.html">API reference</a>
+        <a href="https://shiptodata.com/">Made by Felipe Ferrari</a>
+      </nav>
+    </footer>
+  </body>
 </html>

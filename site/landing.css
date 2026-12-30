@@ -1,0 +1,177 @@
+@import '../examples/shared/base.css';
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-inline: 24px;
+}
+
+header {
+  padding-top: 48px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  max-width: 56ch;
+  margin: 12px 0 32px;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.banner {
+  height: clamp(220px, 32vw, 380px);
+  background: var(--pale);
+}
+
+.banner-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 14px;
+}
+
+h2 {
+  margin: 48px 0 16px;
+  font-size: 1.5rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 32px 28px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cards li {
+  position: relative;
+}
+
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
+  border: 1px solid var(--pale);
+  border-radius: 4px;
+}
+
+.cards h3 {
+  margin: 10px 0 4px;
+  font-size: 1.1rem;
+}
+
+/* The whole card opens the example */
+.cards h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.cards p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+section > p {
+  max-width: 68ch;
+}
+
+pre {
+  padding: 18px 20px;
+  overflow-x: auto;
+  line-height: 1.6;
+  color: var(--pale);
+  background: var(--navy);
+  border-radius: 6px;
+}
+
+.try-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.try {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.try textarea {
+  height: 400px;
+  padding: 18px 20px;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--pale);
+  caret-color: white;
+  resize: none;
+  background: var(--navy);
+  border: 0;
+  border-radius: 6px 0 0 6px;
+}
+
+.try-stage {
+  position: relative;
+  height: 400px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--pale);
+  border-radius: 0 6px 6px 0;
+}
+
+/* While new code starts, its canvas lies on top of the old one */
+.try-stage canvas {
+  position: absolute;
+  inset: 0;
+}
+
+#try-status {
+  min-height: 1.6em;
+  margin: 10px 0 0;
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  .try {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Smaller text makes phones zoom in when the field is tapped */
+  .try textarea {
+    height: 380px;
+    font-size: 1rem;
+    white-space: pre-wrap;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .try-stage {
+    height: 260px;
+    border-radius: 0 0 6px 6px;
+  }
+}
+
+footer {
+  padding: 24px 0 48px;
+  margin-top: 64px;
+  border-top: 1px solid var(--pale);
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 0.95rem;
+}

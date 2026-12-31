@@ -78,9 +78,10 @@ The velocities come from solving these equations on a computer. They are not mea
 
 ### From the solution to the picture
 
-1. The velocity is sampled on a grid of 321 by 81 points. Inside the pillars it is zero.
-2. Between the grid points it is interpolated linearly. The grid keeps the highest speed, 5.18 times the inlet speed, to
-   within 5 %.
+1. The solver gives the velocity at the 4,693 nodes of the mesh. On the pillars it is zero.
+2. Between the nodes it is interpolated linearly, in triangles. The solver uses quadratic curves there, so the picture
+   differs from the solution by 0.25 % of the highest speed on average. The highest speed itself, 5.18 times the inlet
+   speed, is kept.
 3. Particles are moved with the midpoint method, which follows curved paths well.
 
 A particle that has been followed for up to 900 frames is placed elsewhere. Otherwise particles would pile up next to

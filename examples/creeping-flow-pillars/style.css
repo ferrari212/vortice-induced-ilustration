@@ -69,10 +69,6 @@ figure {
   }
 }
 
-[data-stage='sampling'] .sweep {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sweep {
     display: none;

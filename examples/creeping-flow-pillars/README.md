@@ -6,20 +6,17 @@
 The setup follows the FEAScript tutorial
 [Creeping flow through a 2D pillar array](https://feascript.com/tutorials/creeping-flow-2d-pillar-array.html).
 
-While the solver works, the page shows the mesh it works on. A highlight sweeps over it while the equations are
-solved: it says that the solver is busy, not how far it is. Then the solved speeds fill the channel from left to
-right, as fast as they are read from the solution. **Run simulation again** solves the flow once more, from the
-beginning.
+While the solver works, the page shows the mesh it works on, with a highlight that sweeps over it. It says that the
+solver is busy, not how far it is. **Run simulation again** solves the flow once more, from the beginning.
 
 | File | What it does |
 |---|---|
-| `solvePillarArray.ts` | Solves the flow with FEAScript and samples it on a regular grid |
+| `solvePillarArray.ts` | Solves the flow with FEAScript and gives the velocity at each node of the mesh, as `[x, y, u, v]` |
 | `solver.worker.ts` | Runs the solver in a web worker, so that the page stays responsive |
-| `feascriptField.ts` | The converter: turns the samples into the `VelocityField` that the library draws |
 | `pillarArray.ts` | The size of the channel and the positions of the pillars |
-| `solverView.ts` | Shows the solver at work: the mesh, and the solved speeds as they come in |
+| `solverView.ts` | Shows the solver at work |
 | `speedColors.ts` | The colour scales |
-| `main.ts` | Connects everything to the page |
+| `main.ts` | Passes the points to the `PointField` of the library, and connects everything to the page |
 
 All code that knows about FEAScript is in this folder. The library in `src/` does not depend on it.
 

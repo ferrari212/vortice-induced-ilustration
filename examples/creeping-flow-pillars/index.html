@@ -33,7 +33,7 @@
           </div>
         </div>
         <figcaption>
-          <p id="status" role="status">Step 1 of 3: loading the solver and the mesh.</p>
+          <p id="status" role="status">Step 1 of 2: loading the solver and the mesh.</p>
           <button type="button" id="run-again" disabled>Run simulation again</button>
           <button type="button" id="pause" disabled>Pause animation</button>
           <div class="color-scale">
@@ -73,8 +73,9 @@
       <section>
         <h2>How it is connected</h2>
         <p>
-          The animation library does not know FEAScript. This example solves the flow, samples it on a grid, and gives
-          the library a function that returns the velocity at any point. You can connect any other source the same way.
+          The animation library does not know FEAScript. It gets a list of points, each with a position and a velocity
+          <code>[x, y, u, v]</code>: here, the 4,693 nodes of the mesh. The points can lie anywhere, so you can connect
+          another solver or measurements the same way.
         </p>
         <p>
           <a href="https://github.com/ferrari212/vortice-induced-ilustration/tree/master/examples/creeping-flow-pillars">Source of this example</a>

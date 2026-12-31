@@ -1,20 +1,15 @@
 import { CHANNEL, PILLAR_RADIUS, PILLARS } from './pillarArray.js'
-import type { SolverProgress } from './solvePillarArray.js'
-import { speedColors, type ColorScale } from './speedColors.js'
+import type { ColorScale } from './speedColors.js'
 
 const FADE_OUT_DURATION = 400
 
 /**
- * Shows the solver at work, over the channel:
- * - while the equations are solved, a highlight sweeps over the mesh they are solved on. It shows that the
- *   solver is busy, not how far it is;
- * - while the solution is sampled, the triangles that are done get the colour of their speed.
+ * Shows the solver at work, over the channel: a highlight sweeps over the mesh that the equations are solved
+ * on. It shows that the solver is busy, not how far it is, because FEAScript does not tell.
  *
  * The sweep is a CSS animation (see style.css), which visitors who ask for less motion do not get.
  */
 export class SolverView {
-  private progress: SolverProgress | null = null
-  /** The corner positions of the triangles: x1, y1, x2, y2, x3, y3 for each. */
   private triangles: Float32Array = new Float32Array()
   private readonly canvas: HTMLCanvasElement
   private readonly context: CanvasRenderingContext2D
@@ -33,17 +28,13 @@ export class SolverView {
   /** Covers the channel, for a new run of the solver. */
   start(): void {
     this.fadeOut?.cancel()
-    this.progress = null
-    this.triangles = new Float32Array()
-    this.container.dataset.stage = 'loading'
     this.container.hidden = false
-    this.draw()
+    this.showMesh(new Float32Array())
   }
 
-  show(progress: SolverProgress): void {
-    this.progress = progress
-    this.container.dataset.stage = progress.stage
-    if (progress.stage === 'solving') this.triangles = progress.triangles
+  /** @param triangles - The corners of each triangle in a row: x1, y1, x2, y2, x3, y3 */
+  showMesh(triangles: Float32Array): void {
+    this.triangles = triangles
     this.draw()
   }
 
@@ -68,7 +59,7 @@ export class SolverView {
   }
 
   private draw(): void {
-    const { canvas, context, scale, progress } = this
+    const { canvas, context, scale, triangles } = this
     if (this.container.hidden) return
     const pixelRatio = Math.min(devicePixelRatio || 1, 2)
     canvas.width = Math.round(canvas.clientWidth * pixelRatio)
@@ -79,46 +70,19 @@ export class SolverView {
     context.setTransform(unit, 0, 0, -canvas.height / CHANNEL.height, 0, canvas.height)
     context.fillStyle = scale.background
     context.fillRect(0, 0, CHANNEL.width, CHANNEL.height)
-    context.lineWidth = (0.75 * pixelRatio) / unit
-    this.drawMesh()
-    if (progress?.stage === 'sampling') this.drawSpeeds(progress.done, progress.speeds)
-    this.drawPillars()
-  }
 
-  private drawMesh(): void {
-    const { context, triangles } = this
     context.beginPath()
-    for (let i = 0; i < triangles.length; i += 6) this.addTriangle(i)
-    context.strokeStyle = this.scale.mesh
+    for (let i = 0; i < triangles.length; i += 6) {
+      context.moveTo(triangles[i], triangles[i + 1])
+      context.lineTo(triangles[i + 2], triangles[i + 3])
+      context.lineTo(triangles[i + 4], triangles[i + 5])
+      context.closePath()
+    }
+    context.lineWidth = (0.75 * pixelRatio) / unit
+    context.strokeStyle = scale.mesh
     context.stroke()
-  }
 
-  private drawSpeeds(done: number, speeds: Float32Array): void {
-    const { context, triangles } = this
-    const colorOf = speedColors(this.scale)
-    speeds.forEach((speed, triangle) => {
-      const i = 6 * triangle
-      const center = (triangles[i] + triangles[i + 2] + triangles[i + 4]) / 3
-      if (center > done * CHANNEL.width) return
-      context.beginPath()
-      this.addTriangle(i)
-      context.fillStyle = context.strokeStyle = colorOf(speed)
-      context.fill()
-      context.stroke() // Closes the hairline gaps between neighbours
-    })
-  }
-
-  private addTriangle(i: number): void {
-    const { context, triangles } = this
-    context.moveTo(triangles[i], triangles[i + 1])
-    context.lineTo(triangles[i + 2], triangles[i + 3])
-    context.lineTo(triangles[i + 4], triangles[i + 5])
-    context.closePath()
-  }
-
-  private drawPillars(): void {
-    const { context } = this
-    context.fillStyle = this.scale.pillars
+    context.fillStyle = scale.pillars
     for (const { x, y } of PILLARS) {
       context.beginPath()
       context.arc(x, y, PILLAR_RADIUS, 0, 2 * Math.PI)

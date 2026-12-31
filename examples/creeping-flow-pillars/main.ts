@@ -1,14 +1,18 @@
-import { createFlowAnimation, type FlowAnimation, type SceneFactory } from '../../src/index.js'
+import { createFlowAnimation, fitToCanvas, PointField, type FlowAnimation, type SceneFactory } from '../../src/index.js'
 import { find, startWithPauseButton } from '../shared/pauseButton.js'
-import { FeascriptField, type SampledFlow } from './feascriptField.js'
 import { CHANNEL, PILLAR_RADIUS, PILLARS } from './pillarArray.js'
 import type { SolverMessage } from './solver.worker.js'
-import type { SolverProgress } from './solvePillarArray.js'
 import { SolverView } from './solverView.js'
 import { COLOR_SCALES, speedColors, speedGradient, type ColorScale, type ColorScaleName } from './speedColors.js'
 
 /** Solver time per frame. The inlet speed is 1, so the fluid needs 8 / 0.01 = 800 frames to cross the channel. */
 const TIME_PER_FRAME = 0.01
+
+/** The solution, in the units of the solver. */
+interface SolvedFlow {
+  field: PointField
+  maxSpeed: number
+}
 
 const status = find<HTMLElement>('#status')
 const pause = find<HTMLButtonElement>('#pause')
@@ -18,7 +22,7 @@ for (const [name, { label }] of Object.entries(COLOR_SCALES)) colors.add(new Opt
 
 const selectedScale = (): ColorScale => COLOR_SCALES[colors.value as ColorScaleName]
 const solverView = new SolverView(find('#solver-view'), selectedScale())
-let flow: SampledFlow | null = null
+let flow: SolvedFlow | null = null
 let animation: FlowAnimation | null = null
 
 useSelectedScale()
@@ -33,15 +37,18 @@ function runSimulation(): void {
   flow = null
   pause.disabled = runAgain.disabled = true
   status.classList.remove('error')
-  status.textContent = 'Step 1 of 3: loading the solver and the mesh.'
+  status.textContent = 'Step 1 of 2: loading the solver and the mesh.'
   solverView.start()
 
   const worker = new Worker(new URL('./solver.worker.ts', import.meta.url), { type: 'module' })
   worker.onmessage = ({ data }: MessageEvent<SolverMessage>) => {
-    if ('progress' in data) return showProgress(data.progress)
+    if ('triangles' in data) return showMesh(data.triangles)
     worker.terminate()
     if ('error' in data) return showError(data.error)
-    flow = data.flow
+    flow = {
+      field: new PointField(data.points),
+      maxSpeed: Math.max(...data.points.map(([, , u, v]) => Math.hypot(u, v))),
+    }
     status.textContent = `Solved in your browser in ${data.seconds.toFixed(1)} s.`
     find('#max-speed').textContent = `${flow.maxSpeed.toFixed(1)} × inlet speed`
     animate(flow)
@@ -54,14 +61,9 @@ function runSimulation(): void {
   }
 }
 
-function showProgress(progress: SolverProgress): void {
-  const text =
-    progress.stage === 'solving'
-      ? `Step 2 of 3: solving the flow on ${(progress.triangles.length / 6).toLocaleString('en')} triangles.`
-      : 'Step 3 of 3: reading the speeds from the solution.'
-  // Screen readers announce every change, so the text only changes with the stage
-  if (status.textContent !== text) status.textContent = text
-  solverView.show(progress)
+function showMesh(triangles: Float32Array): void {
+  status.textContent = `Step 2 of 2: solving the flow on ${(triangles.length / 6).toLocaleString('en')} triangles.`
+  solverView.showMesh(triangles)
 }
 
 function showError(reason: string): void {
@@ -81,9 +83,10 @@ function useSelectedScale(): void {
 }
 
 /** Starts the animation, or replaces it by one in the selected colours. A paused one stays paused. */
-function animate(flow: SampledFlow): void {
+function animate({ field, maxSpeed }: SolvedFlow): void {
   const scale = selectedScale()
   const colorOf = speedColors(scale)
+  /** Turns a speed of the solver into pixels per frame. */
   let pixelsPerFrame = 1
 
   const scene: SceneFactory = (size) => {
@@ -95,10 +98,9 @@ function animate(flow: SampledFlow): void {
     }))
     const isSolid = (x: number, y: number) =>
       obstacles.some((pillar) => (x - pillar.x) ** 2 + (y - pillar.y) ** 2 < pillar.radius ** 2)
-    const field = new FeascriptField(flow, size, TIME_PER_FRAME)
-    pixelsPerFrame = field.pixelsPerFrame
+    pixelsPerFrame = unit * TIME_PER_FRAME
     return {
-      field,
+      field: fitToCanvas(field, { domain: CHANNEL, size, timePerFrame: TIME_PER_FRAME }),
       obstacles,
       inlet: (random) => ({ x: 0, y: random() * size.height }),
       seed: (random) => {
@@ -120,7 +122,7 @@ function animate(flow: SampledFlow): void {
       draw: 'trails',
       particleSize: 1.5,
       fade: 0.06,
-      colorOf: ({ speed }) => colorOf(speed / pixelsPerFrame / flow.maxSpeed),
+      colorOf: ({ speed }) => colorOf(speed / pixelsPerFrame / maxSpeed),
       background: scale.background,
       obstacleColor: scale.pillars,
       integrator: 'midpoint',

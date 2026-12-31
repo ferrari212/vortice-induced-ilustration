@@ -164,7 +164,7 @@ test('the simulation can be run again, also while paused', async ({ page }) => {
   await expect(page.locator('#solver-view')).toHaveCSS('opacity', '1')
   await expect(runAgain).toBeDisabled()
   await expect(page.locator(pauseButton)).toBeDisabled()
-  await expect(page.locator('#status')).toContainText('Step 2 of 3')
+  await expect(page.locator('#status')).toContainText('Step 2 of 2')
   // Another colour scale does not bring the old flow back
   await page.locator('#colors').selectOption('heat')
   await expect(page.locator(pauseButton)).toBeDisabled()
@@ -191,16 +191,14 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       })
     const sweepPosition = () => view.locator('.sweep').evaluate((element) => getComputedStyle(element).transform)
 
-    await expect(page.locator('#status')).toContainText('Step 2 of 3')
+    await expect(page.locator('#status')).toContainText('Step 2 of 2')
     expect(await meshLines()).toBeGreaterThan(0.03)
     await expect(view.locator('.sweep')).toBeVisible({ visible: reducedMotion === 'no-preference' })
     const first = await sweepPosition()
     await page.waitForTimeout(200)
     expect((await sweepPosition()) !== first).toBe(reducedMotion === 'no-preference')
 
-    await expect(page.locator('#status')).toContainText('Step 3 of 3', { timeout: 30_000 })
-    await expect(view.locator('.sweep')).toBeHidden()
-    await expect(page.locator('#status')).toContainText('Solved in your browser')
+    await expect(page.locator('#status')).toContainText('Solved in your browser', { timeout: 30_000 })
     await expect(view).toBeHidden()
   })
 }

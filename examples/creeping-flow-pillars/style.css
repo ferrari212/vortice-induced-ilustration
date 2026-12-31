@@ -1,0 +1,139 @@
+@import '../shared/base.css';
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+
+nav {
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 40px 0 8px;
+  font-size: 1.2rem;
+}
+
+section p,
+.lede {
+  max-width: 68ch;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+}
+
+figure {
+  margin: 28px 0 0;
+}
+
+/* The same shape as the channel, 8 by 2. The borders are the walls */
+.channel {
+  position: relative;
+  box-sizing: content-box;
+  aspect-ratio: 8 / 2;
+  background: var(--background, white);
+  border-block: 4px solid #c9d1d9;
+}
+
+/* Covers the animation until the flow is solved */
+#solver-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A veil that dims the mesh, with a clear band that travels along the channel */
+.sweep {
+  --veil: color-mix(in srgb, var(--background, white) 72%, transparent);
+  position: absolute;
+  inset: 0 -100%;
+  background: linear-gradient(to right, var(--veil) 41%, transparent 50%, var(--veil) 59%);
+  animation: sweep 1.8s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-26%);
+  }
+  to {
+    transform: translateX(26%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    display: none;
+  }
+}
+
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+#status {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--muted);
+}
+
+#status.error {
+  color: var(--red);
+}
+
+.color-scale {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+#gradient {
+  width: 140px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+#color-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 7px 24px 7px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--pale);
+}
+
+th {
+  font-weight: 600;
+}

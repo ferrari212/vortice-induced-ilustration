@@ -1,0 +1,4 @@
+* text=auto
+
+# The mesh is read as is, on every platform
+*.msh -text

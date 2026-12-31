@@ -1,0 +1,99 @@
+/* Shared by the landing page and the examples */
+:root {
+  --navy: #011c40;
+  --blue: #295773;
+  --steel: #8aa6bf;
+  --pale: #dce8f2;
+  --red: #a60d0d;
+  --paper: #f6f9fc;
+  --muted: #47596b;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--navy);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--navy);
+}
+
+button,
+select {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--navy);
+  background: white;
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover:enabled,
+select:hover {
+  background: var(--pale);
+}
+
+button:disabled {
+  color: var(--muted);
+  border-color: var(--steel);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+textarea {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.88em;
+  /* Some fonts draw => as one arrow, which hides what to type */
+  font-variant-ligatures: none;
+}
+
+.author {
+  font-size: 0.9rem;
+}
+
+/* Says where the flow of an example comes from */
+.data-label {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+}
+
+.data-label.mock-up {
+  color: var(--red);
+}
+
+.data-label.simulation {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}

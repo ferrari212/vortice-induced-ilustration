@@ -1,0 +1,73 @@
+/* Examples that fill the window, with a panel of notes on top */
+@import './base.css';
+
+body {
+  background: white;
+}
+
+.stage {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.panel {
+  /* The top right corner, away from the cylinder and the particles that come in from the left */
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 20px;
+  background: rgb(255 255 255 / 94%);
+  border: 1px solid var(--pale);
+  border-radius: 6px;
+}
+
+.panel h1 {
+  margin: 10px 0 6px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.panel p {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.panel nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+/* On phones there is no free corner, so the panel goes above the animation */
+@media (max-width: 480px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .panel {
+    position: static;
+    order: -1;
+    width: auto;
+    margin: 16px 16px 0;
+    padding: 16px;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    height: auto;
+    min-height: 260px;
+  }
+
+  .stage canvas {
+    position: absolute;
+    inset: 0;
+  }
+}

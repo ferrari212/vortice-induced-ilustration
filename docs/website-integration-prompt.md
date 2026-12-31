@@ -184,7 +184,7 @@ Do not weaken any other check.
 - **Existing tests rely on** `data-running` on the canvas, and on the exact texts "Play animation" and "Pause
   animation". The code above keeps them.
 - **Do not add FEAScript or the creeping-flow example** to the homepage. It is too large: a test limits the homepage to
-  450 kB. The library itself is 11 kB. That test does not count it, because browsers hide the size of files from other
+  450 kB. The library itself is 17 kB. That test does not count it, because browsers hide the size of files from other
   websites.
 - **On Windows, `npm test` cannot finish.** `writingWorkflow` in `tests/browser.cjs` compares paths with `/`, so its
   test server answers every request with 404. This is an old problem and not part of this task. Run the full tests on

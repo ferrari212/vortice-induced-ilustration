@@ -9,7 +9,7 @@ cylinder, and it can draw any other flow you give it.
 
 ![Coloured trails showing the vortices behind a cylinder](public/previews/karman-trails.jpg)
 
-- One file of 11 kB (4 kB compressed), with no dependencies.
+- One file of 17 kB (6 kB compressed), with no dependencies.
 - Follows the canvas size, and stops while it is off screen or in a hidden tab.
 - Starts paused for visitors who ask their system for less motion.
 - Runs at the same speed on every display.
@@ -61,6 +61,40 @@ createFlowAnimation(canvas, {
 
 **[Change this code and watch the result](https://ferrari212.github.io/vortice-induced-ilustration/#try)** in the live
 editor. The [guide](docs/guide.md) goes further, up to connecting a solver.
+
+## Draw points with a known velocity
+
+Measurements and solvers often give the velocity at a list of points. Pass them on as `[x, y, u, v]`: the position,
+and the velocity there. The points can lie anywhere, in any order. They need no grid and no equal spacing.
+
+```js
+import { createFlowAnimation, fitToCanvas, PointField } from
+  'https://ferrari212.github.io/vortice-induced-ilustration/lib/v1/vortex-flow.js'
+
+const field = new PointField([
+  [0, 0, 1, 0],
+  [0, 2, 1, 0],
+  [3.1, 0.7, 2.4, 0.3],
+  [4.6, 1.5, 1.8, -0.5],
+  [8, 0, 1, 0],
+  [8, 2, 1, 0],
+])
+
+createFlowAnimation(canvas, {
+  scene: (size) => ({
+    // Shows 8 by 2 units of the data. In each frame, 0.02 units of its time pass
+    field: fitToCanvas(field, { domain: { width: 8, height: 2 }, size, timePerFrame: 0.02 }),
+    inlet: (random) => ({ x: 0, y: random() * size.height }),
+    isOutside: (x) => x >= size.width,
+  }),
+})
+```
+
+- `PointField` joins the points into triangles and interpolates between them.
+- `fitToCanvas` turns the units of your data into canvas pixels, with `y` pointing up in the data.
+
+The creeping flow example draws the 4,693 points of a solver this way. The
+[guide](docs/guide.md#a-flow-from-a-solver-or-a-file) says what to watch for.
 
 ## Examples
 

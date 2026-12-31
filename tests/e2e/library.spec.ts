@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, test } from '@playwright/test'
@@ -80,4 +81,28 @@ test('a canvas without a size in CSS does not grow', async ({ page }) => {
     .locator('canvas')
     .evaluate((canvas: HTMLCanvasElement) => [canvas.clientWidth, canvas.clientHeight, canvas.width, canvas.height])
   expect(size).toEqual([400, 200, 800, 400])
+})
+
+test('the README code for points with a known velocity works as written', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const readme = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n')
+  const code = [...readme.matchAll(/```js\n([\s\S]*?)```/g)].map(([, block]) => block).find((block) => block.includes('PointField('))
+  expect(code).toBeDefined()
+  html = `
+        <canvas style="width: 640px; height: 160px"></canvas>
+        <script type="module">
+          const canvas = document.querySelector('canvas')
+          ${code!.replace(/'https:[^']+'/, `'${LIBRARY}'`)}
+        </script>`
+  await page.goto(address())
+  const painted = () =>
+    page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+      let count = 0
+      for (let i = 0; i < data.length; i += 4) if (data[i] < 200) count++
+      return count
+    })
+  await expect.poll(painted).toBeGreaterThan(300)
+  expect(errors).toEqual([])
 })

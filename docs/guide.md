@@ -62,24 +62,53 @@ createFlowAnimation(document.querySelector('canvas'), {
 
 ## A flow from a solver or a file
 
-Your data probably has its own units, its own grid and `y` pointing up. Write a small converter that turns it into a
-`VelocityField`. **Keep it in your project, not in the library**, so that the library works with every source.
+A solver, a file or an experiment usually gives the velocity at a number of points. `PointField` turns such a list
+into a field:
 
-The [creeping-flow example](../examples/creeping-flow-pillars/) does this for the finite element solver FEAScript, in
-three steps that fit most sources:
+```ts
+import { fitToCanvas, PointField } from 'https://ferrari212.github.io/vortice-induced-ilustration/lib/v1/vortex-flow.js'
 
-1. **Get the data** ([solvePillarArray.ts](../examples/creeping-flow-pillars/solvePillarArray.ts)). It solves the flow
-   and samples the velocity on a regular grid. A grid is worth it: the library looks up thousands of velocities per
-   frame, and finding a point in a mesh is slow.
-2. **Convert it** ([feascriptField.ts](../examples/creeping-flow-pillars/feascriptField.ts)). It finds the grid cell of a
-   point, interpolates, scales to pixels per frame and flips `y`.
-3. **Draw it** ([main.ts](../examples/creeping-flow-pillars/main.ts)). It passes the converter to `createFlowAnimation`
-   like any other field.
+const field = new PointField([
+  [0.2, 1.1, 0.9, 0.1], // x, y, u, v: the position, and the velocity there
+  [1.7, 0.4, 1.3, -0.2],
+  // ...
+])
+```
+
+- **The points can lie anywhere**, in any order. A grid works too, and so do points given twice.
+- **Between the points** the velocity changes linearly. `PointField` joins the points into triangles, each point with
+  its neighbours, so put more points where the velocity changes fast.
+- **Beyond the outer points** it uses the closest velocity on their outline.
+- **Holes are filled in** from the points around them. To keep the flow out of a solid, give points with zero velocity
+  on its surface.
+
+The field keeps the units of your data. `fitToCanvas` turns them into canvas pixels, and flips `y`, which points up in
+most data. Create the `PointField` once and fit it inside the scene, which runs again when the canvas is resized:
+
+```ts
+scene: (size) => ({
+  field: fitToCanvas(field, { domain: { x: 0, y: 0, width: 8, height: 2 }, size, timePerFrame: 0.01 }),
+  // ...
+})
+```
+
+`domain` is the part of the data that fills the canvas. `timePerFrame` is how much time of the data passes in each
+frame: higher values play faster. `fitToCanvas` works with every field, also with your own `velocityAt`.
+
+The [creeping-flow example](../examples/creeping-flow-pillars/) does this for the finite element solver FEAScript:
+
+1. **Get the points** ([solvePillarArray.ts](../examples/creeping-flow-pillars/solvePillarArray.ts)). It solves the flow
+   and returns the velocity at each node of the mesh. The nodes are closer together near the pillars. **Keep code that
+   knows about your source in your project, not in the library**, so that the library works with every source.
+2. **Draw them** ([main.ts](../examples/creeping-flow-pillars/main.ts)). It passes the points to `PointField` and fits
+   them to the canvas.
 
 Things to watch for:
 
-- **Return finite numbers everywhere**, also inside solids and beyond the edges. Many solvers give `NaN` there. Zero is
-  right inside a solid. Beyond an outlet, use the velocity at the edge, or particles stop just before they leave.
+- **Leave out points without a value.** Some solvers give `NaN` inside solids. `PointField` stops with a message that
+  names the point.
+- **Return finite numbers everywhere** if you write your own `velocityAt`, also inside solids and beyond the edges.
+  Beyond an outlet, use the velocity at the edge, or particles stop just before they leave.
 - **Set `maxAge`** when the fluid sticks to walls, or particles pile up there.
 - **Set `integrator: 'midpoint'`** when paths curve strongly or gaps are narrow.
 - **Solve in a web worker** when it takes more than a moment, so that the page stays responsive.
